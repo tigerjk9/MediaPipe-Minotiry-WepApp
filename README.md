@@ -47,7 +47,7 @@
 | **스타일링** | Tailwind CSS (CDN) |
 | **로직** | Vanilla JavaScript (ES Modules) |
 | **AI/ML** | [MediaPipe Hands](https://developers.google.com/mediapipe/solutions/vision/hand_landmarker) |
-| **폰트** | Google Fonts (Inter) |
+| **폰트** | Google Fonts (Inter, 영문) · 한글은 시스템 기본 글꼴 |
 | **배포** | Netlify |
 
 ---
@@ -64,13 +64,13 @@
 git clone https://github.com/tigerjk9/MediaPipe-Minotiry-WepApp.git
 cd MediaPipe-Minotiry-WepApp
 
-# 마크다운 파일에서 HTML 코드 부분을 추출하여 index.html로 저장 후 실행
-# 또는 간단한 로컬 서버 실행
-python -m http.server 8000
+# 간단한 로컬 서버 실행 (저장소의 index.html이 바로 열립니다)
+python3 -m http.server 8000
 # 브라우저에서 http://localhost:8000 접속
 ```
 
 > 💡 카메라 권한 정책상 `file://` 직접 열기보다 **로컬 서버 사용을 권장**합니다.
+> 💡 MediaPipe·Tailwind는 CDN(`cdn.jsdelivr.net`, `cdn.tailwindcss.com`)에서 불러오므로 인터넷 연결이 필요합니다.
 
 ---
 
@@ -86,9 +86,12 @@ python -m http.server 8000
 
 ### 🏆 난이도 변화
 
+블록 크기는 **블록 8개를 합친 면적이 화면의 60% / 30% / 10%** 가 되도록 정해집니다.
+가로로 긴 화면(16:9 웹캠 등)에서는 2행×4열, 세로로 긴 화면에서는 4행×2열로 배치됩니다.
+
 | 라운드 | 블록 크기 | 비고 |
 |--------|-----------|------|
-| 1 | 큼 (전체 면적의 60%) | 워밍업 |
+| 1 | 큼 (8개 합계가 화면의 60%) | 워밍업 |
 | 2 | 중간 (30%) | 난이도 상승 |
 | 3 | 작음 (10%) | 정밀 조작 필요 |
 
@@ -103,6 +106,7 @@ MediaPipe Hands는 한 손당 **21개의 랜드마크**를 실시간 감지합�
 
 ### 2. "잡기" 제스처 인식
 검지 끝과 중지 끝 사이의 **유클리드 거리**가 65px 미만일 때 "잡기"로 판정합니다.
+여기서 65px은 브라우저 화면의 픽셀이 아니라 **카메라 영상(1280×720 기준)의 픽셀**입니다.
 
 ```javascript
 const distance = Math.sqrt(Math.pow(ix - mx, 2) + Math.pow(iy - my, 2));
@@ -127,10 +131,23 @@ return (overlapArea / rect1Area) >= 0.4;
 ```
 MediaPipe-Minotiry-WepApp/
 ├── README.md                    # 본 문서
+├── index.html                   # 바로 실행되는 게임 (관리 버전)
 └── 2025-08-28-second.md         # 프로젝트 소개 블로그 포스트 (전체 코드 포함)
 ```
 
-> 💡 `2025-08-28-second.md`에 전체 HTML/CSS/JS 단일 파일 코드가 포함되어 있어, 복사해 `index.html`로 저장하면 바로 실행 가능합니다.
+> 💡 **`index.html`이 실제로 실행·관리되는 버전**입니다. 블로그 글과 달라진 부분에는 `수정:` 주석을 달아 두었습니다.
+> 💡 `2025-08-28-second.md`의 코드는 처음 작성한 그대로 보존합니다. 다만 글 속 CDN 주소가 `[주소](주소)` 형태의 마크다운 링크로 감싸져 있어, **그대로 복사해 저장하면 실행되지 않습니다.** 실행은 `index.html`을 사용해 주세요.
+
+---
+
+## 🧯 문제 해결
+
+| 증상 | 확인할 것 |
+|------|-----------|
+| "카메라 권한이 거부되었습니다" | 주소창의 카메라 아이콘(또는 브라우저 설정 → 사이트 권한)에서 카메라를 **허용**한 뒤 다시 [게임 시작]을 누릅니다. |
+| 카메라가 아예 켜지지 않음 | 카메라는 **https 주소나 `http://localhost`** 에서만 쓸 수 있습니다. `file://`로 열거나 `http://192.168...` 같은 주소로 열면 막힙니다. |
+| "카메라를 켤 수 없습니다" | 화상 수업 프로그램, 카메라 앱 등 **다른 프로그램이 카메라를 쓰고 있지 않은지** 확인하고 종료한 뒤 다시 시도합니다. |
+| "MediaPipe 라이브러리를 불러오지 못했습니다" | 인터넷 연결을 확인합니다. 학교 네트워크에서는 **`cdn.jsdelivr.net`이 차단**되어 있을 수 있으니 정보 담당 선생님께 허용을 요청해 주세요. |
 
 ---
 
